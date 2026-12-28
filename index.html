@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>talant | Menswear</title>
+<meta name="claude:search" content="talant is an English menswear online store. Browse shirts, T-shirts, trousers and jackets, pick a size, add to the bag and copy the order. Clean, minimal design.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#f1f1ef;--ink:#191c1f;--mute:#62676d;--brand:#22332c;--on:#fff;--line:#dcdcd8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131614;--card:#1e2320;--ink:#eef0ec;--mute:#a3aaa4;--brand:#c5d6c9;--on:#131614;--line:#333a35;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#131614;--card:#1e2320;--ink:#eef0ec;--mute:#a3aaa4;--brand:#c5d6c9;--on:#131614;--line:#333a35;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Jost,Arial,sans-serif;line-height:1.6}
+header,main,footer{max-width:1120px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.logo{font-size:1.7rem;font-weight:500;letter-spacing:.12em}
+button{font:inherit;cursor:pointer;border:1px solid var(--brand);background:var(--brand);color:var(--on);padding:9px 18px}
+.hero{background:var(--brand);color:var(--on);padding:clamp(32px,9vw,96px) clamp(24px,6vw,72px);margin-bottom:40px}
+h1{font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.1;margin:0 0 16px;font-weight:300}
+nav{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:24px;border-bottom:1px solid var(--line)}
+nav button{background:none;color:var(--mute);border:0;border-bottom:2px solid transparent;padding:8px 0}
+nav button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:36px 20px}
+article{display:flex;flex-direction:column;gap:8px}
+article svg{width:100%;height:280px;padding:32px;background:var(--card)}
+h3{margin:4px 0 0;font-size:1.05rem;font-weight:500}
+article div{color:var(--mute)}
+select{font:inherit;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+article button{background:none;color:var(--ink);border-color:var(--ink)}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);width:min(460px,92vw);padding:24px}
+dialog::backdrop{background:#0009}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+textarea{width:100%;font:inherit;margin-top:8px}
+footer{color:var(--mute);border-top:1px solid var(--line);margin-top:56px}
+#wa:not([hidden]){display:inline-block;background:var(--brand);color:var(--on);border:1px solid var(--brand);padding:9px 18px;text-decoration:none}
+</style>
+</head>
+<body>
+<header><div class="logo">talant</div><button id="open">Bag (<span id="count">0</span>)</button></header>
+<main>
+<section class="hero"><h1>Everyday menswear,<br>well made.</h1><p>Shirts, T-shirts, trousers and jackets that work together.</p></section>
+<nav id="cats"></nav>
+<div class="grid" id="grid"></div>
+</main>
+<footer>talant © 2026. All prices in Egyptian pounds.</footer>
+<dialog id="cart">
+<h2>Your bag</h2>
+<div id="items"></div>
+<p id="total"></p>
+<textarea id="order" rows="5" readonly hidden></textarea>
+<p id="msg" role="status"></p>
+<a id="wa" target="_blank" rel="noopener" hidden>Order on WhatsApp</a> <button id="copy">Copy order</button> <button id="close">Close</button>
+</dialog>
+<script>
+const shapes={
+"T-Shirts":"M30 20L42 14Q50 24 58 14L70 20 86 36 74 46 70 42V88H30V42L26 46 14 36Z",
+"Shirts":"M32 16L44 12 50 22 56 12 68 16 84 62 74 66 68 40V88H32V40L26 66 16 62Z",
+"Trousers":"M32 12H68L74 90H58L50 40 42 90H26Z",
+"Jackets":"M30 18L44 10 50 40 56 10 70 18 86 70 72 74 70 50V88H30V50L28 74 14 70Z"};
+const P=[["Essential Cotton Tee","T-Shirts",350,"#1f3a68"],["Classic Polo","T-Shirts",450,"#7a2e35"],["Oxford Shirt","Shirts",650,"#7fa3cf"],["Linen Shirt","Shirts",700,"#b9a98a"],["Straight Jeans","Trousers",800,"#3d5a80"],["Slim Chinos","Trousers",750,"#8a7650"],["Bomber Jacket","Jackets",1400,"#3f4a3c"],["Faux Leather Jacket","Jackets",1800,"#4a3226"]];
+const $=id=>document.getElementById(id);
+let cart=[],cat="All";
+try{cart=JSON.parse(localStorage.getItem("talant"))||[]}catch(e){}
+function render(){
+$("cats").innerHTML=["All",...Object.keys(shapes)].map(c=>`<button aria-pressed="${c==cat}" data-c="${c}">${c}</button>`).join("");
+$("grid").innerHTML=P.map((p,i)=>cat=="All"||cat==p[1]?`<article><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="${p[3]}" d="${shapes[p[1]]}"/></svg><h3>${p[0]}</h3><div>${p[2]} EGP</div><select id="s${i}" aria-label="Size">${(p[1]=="Trousers"?[30,32,34,36]:["M","L","XL","XXL"]).map(s=>`<option>${s}</option>`).join("")}</select><button data-add="${i}">Add to bag</button></article>`:"").join("")}
+function update(){
+cart=cart.filter(x=>P[x.i]);
+$("count").textContent=cart.length;
+$("items").innerHTML=cart.map((x,n)=>`<div class="row"><span>${P[x.i][0]} (${x.s}), ${P[x.i][2]} EGP</span><button data-del="${n}">Remove</button></div>`).join("")||"<p>Your bag is empty. Pick an item to add it.</p>";
+$("total").textContent="Total: "+cart.reduce((t,x)=>t+P[x.i][2],0)+" EGP";
+$("copy").hidden=$("wa").hidden=!cart.length;
+$("wa").href="https://wa.me/201095897426?text="+encodeURIComponent("talant order:\n"+cart.map(x=>`- ${P[x.i][0]} size ${x.s}: ${P[x.i][2]} EGP`).join("\n")+"\n"+$("total").textContent);$("order").hidden=true;$("msg").textContent="";
+try{localStorage.setItem("talant",JSON.stringify(cart))}catch(e){}}
+document.addEventListener("click",e=>{
+const d=e.target.dataset;
+if(d.c){cat=d.c;render()}
+if(d.add){cart.push({i:+d.add,s:$("s"+d.add).value});update();e.target.textContent="Added"; setTimeout(()=>e.target.textContent="Add to bag",900)}
+if(d.del){cart.splice(+d.del,1);update()}});
+$("open").onclick=()=>$("cart").showModal();
+$("close").onclick=()=>$("cart").close();
+$("copy").onclick=async()=>{
+const t="talant order:\n"+cart.map(x=>`- ${P[x.i][0]} size ${x.s}: ${P[x.i][2]} EGP`).join("\n")+"\n"+$("total").textContent;
+$("order").value=t;$("order").hidden=false;
+try{await navigator.clipboard.writeText(t);$("msg").textContent="Order copied."}catch(e){$("order").select();$("msg").textContent="Copy the text above manually."}};
+render();update();
+</script>
+</body>
+</html>
